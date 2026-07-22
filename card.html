@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Glassmorphism + GSAP Stagger Cart</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <style>
+    :root {
+      --text-color: #ffffff;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      /* A dynamic background is required to actually see the glass effect */
+      background: radial-gradient(circle at 15% 50%, #2a0845, #6441a5);
+      color: var(--text-color);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Floating background elements to enhance the glass blur */
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      z-index: -1;
+      filter: blur(80px);
+    }
+    body::before {
+      width: 400px; height: 400px;
+      background: #ff007f;
+      top: -100px; left: -100px;
+    }
+    body::after {
+      width: 500px; height: 500px;
+      background: #00d2ff;
+      bottom: -150px; right: -50px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .cart-btn {
+      padding: 10px 24px;
+      border-radius: 30px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      backdrop-filter: blur(5px);
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 40px;
+      padding: 60px 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Glass Card Implementation */
+    .glass-card {
+      position: relative;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.4s ease;
+    }
+
+    /* CSS Glare Effect */
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.15) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: skewX(-25deg);
+      transition: left 0.7s ease;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .glass-card:hover::before {
+      left: 200%;
+    }
+
+    /* Isolated target for GSAP to prevent blur repaints */
+    .gallery {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      margin-bottom: 25px;
+      z-index: 2;
+    }
+
+    .gallery-img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 15px 20px rgba(0,0,0,0.3));
+      transition: transform 0.4s ease;
+    }
+
+    .glass-card:hover .gallery-img {
+      transform: scale(1.08) rotate(-3deg);
+    }
+
+    .product-info {
+      z-index: 2;
+      width: 100%;
+      text-align: center;
+    }
+
+    .product-title {
+      margin: 0 0 5px 0;
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+
+    .product-price {
+      margin: 0 0 20px 0;
+      opacity: 0.8;
+      font-size: 1.1rem;
+    }
+
+    .add-to-cart-btn {
+      padding: 12px 32px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.3s ease;
+    }
+
+    .add-to-cart-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">AeroKicks</div>
+    <button class="cart-btn" id="cart-icon">Cart (0)</button>
+  </header>
+
+  <main class="product-grid">
+    <!-- Glass Card 1 -->
+    <div class="glass-card">
+      <div class="gallery">
+        <!-- 5 identical layers for the heavy GSAP stagger -->
+        <img src="https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=400&q=80" class="gallery-img" alt="Shoe">
+        <img src="https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=400&q=80" class="gallery-img" alt="Shoe">
+        <img src="https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=400&q=80" class="gallery-img" alt="Shoe">
+        <img src="https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=400&q=80" class="gallery-img" alt="Shoe">
+        <img src="https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=400&q=80" class="gallery-img" alt="Shoe">
+      </div>
+      <div class="product-info">
+        <h3 class="product-title">Neon Runner</h3>
+        <p class="product-price">$145.00</p>
+        <button class="add-to-cart-btn">Add to cart</button>
+      </div>
+    </div>
+
+    <!-- Glass Card 2 -->
+    <div class="glass-card">
+      <div class="gallery">
+        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=400&q=80" class="gallery-img" alt="Shoe">
+        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=400&q=80" class="gallery-img" alt="Shoe">
+        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=400&q=80" class="gallery-img" alt="Shoe">
+        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=400&q=80" class="gallery-img" alt="Shoe">
+        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=400&q=80" class="gallery-img" alt="Shoe">
+      </div>
+      <div class="product-info">
+        <h3 class="product-title">Crimson Glide</h3>
+        <p class="product-price">$180.00</p>
+        <button class="add-to-cart-btn">Add to cart</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const cartIcon = document.getElementById('cart-icon');
+    let cartCount = 0;
+    let isAnimating = false;
+
+    document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        if (isAnimating) return;
+        isAnimating = true;
+
+        const card = this.closest('.glass-card');
+        const galleryImages = card.querySelectorAll('.gallery-img');
+        
+        const cartCoords = cartIcon.getBoundingClientRect();
+        const cardCoords = card.getBoundingClientRect();
+        
+        const isTopRow = cardCoords.top < window.innerHeight / 2;
+        const { y, right, left, height } = galleryImages[0].getBoundingClientRect();
+
+        // Strip the CSS hover transform temporarily so the coordinates align perfectly
+        gsap.set(galleryImages, { transform: 'none' });
+        
+        gsap.set(galleryImages, {
+          transformOrigin: isTopRow ? 'top right' : 'bottom left'
+        });
+
+        // Dim everything EXCEPT the active card to keep focus
+        gsap.to('.glass-card', { autoAlpha: 0.3, duration: 0.4 });
+        gsap.to(card, { autoAlpha: 1, duration: 0.4 }); 
+
+        const tl = gsap.timeline({
+          onComplete: () => {
+            // Reset state
+            gsap.set(galleryImages, { x: 0, y: 0, scale: 1, rotation: 0, autoAlpha: 1, clearProps: "transform" });
+            gsap.to('.glass-card', { autoAlpha: 1, duration: 0.4 });
+            
+            // Update Cart
+            cartCount++;
+            cartIcon.textContent = `Cart (${cartCount})`;
+            gsap.fromTo(cartIcon, { scale: 1.3, backgroundColor: 'rgba(255, 255, 255, 0.4)' }, { scale: 1, backgroundColor: 'rgba(255, 255, 255, 0.2)', duration: 0.4, ease: 'elastic.out(1, 0.3)' });
+            
+            isAnimating = false;
+          }
+        });
+
+        // 5-Layer Stagger Flight Path
+        tl.to(galleryImages, {
+          x: isTopRow ? cartCoords.x - right : cartCoords.x - left - 12,
+          y: isTopRow ? cartCoords.y - y : cartCoords.y - y - height + 25,
+          scale: 0,
+          rotation: (index) => (index - 2) * 15,
+          autoAlpha: 0,
+          stagger: { from: 'end', each: 0.08 },
+          duration: 1.2,
+          ease: 'power3.inOut'
+        });
+      });
+    });
+  </script>
+</body>
+</html>

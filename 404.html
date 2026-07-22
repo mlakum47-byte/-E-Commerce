@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AURUM — Page Not Found</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,900;1,9..144,300&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+  
+  <style>
+    /* Custom styles for 404 page */
+    .err-section {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background-color: #060607;
+      color: #f5f5f7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      z-index: 1;
+    }
+    
+    .err-watermark {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Bodoni Moda', serif;
+      font-size: clamp(160px, 35vw, 480px);
+      font-weight: 300;
+      color: rgba(255, 255, 255, 0.035);
+      z-index: 0;
+      pointer-events: none;
+      user-select: none;
+      letter-spacing: -0.05em;
+    }
+    
+    .err-content {
+      position: relative;
+      z-index: 1;
+      max-width: 580px;
+      padding: 0 24px;
+    }
+    
+    .err-logo {
+      font-family: 'Bodoni Moda', serif;
+      font-size: 24px;
+      letter-spacing: 0.25em;
+      color: #c6a66b;
+      margin-bottom: 48px;
+    }
+    
+    .err-title {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 300;
+      line-height: 1.15;
+      color: #f5f5f7;
+      margin-bottom: 20px;
+    }
+    
+    .err-desc {
+      font-size: 15px;
+      font-weight: 300;
+      line-height: 1.65;
+      color: #86868b;
+      margin-bottom: 40px;
+    }
+    
+    .err-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 36px;
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 100px;
+      color: #f5f5f7;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      transition: background 0.4s, border-color 0.4s, transform 0.4s;
+    }
+    
+    .err-btn:hover {
+      background: #f5f5f7;
+      color: #060607;
+      border-color: #f5f5f7;
+      transform: translateY(-4px);
+    }
+    
+    .err-btn-arrow {
+      transition: transform 0.4s;
+    }
+    
+    .err-btn:hover .err-btn-arrow {
+      transform: translateX(4px);
+    }
+    
+    /* Background blobs */
+    .err-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(140px);
+      opacity: 0.16;
+      pointer-events: none;
+      z-index: 0;
+    }
+    
+    .err-blob--one {
+      width: 500px;
+      height: 500px;
+      top: -10%;
+      left: 10%;
+      background: radial-gradient(circle, #c6a66b, transparent);
+    }
+    
+    .err-blob--two {
+      width: 500px;
+      height: 500px;
+      bottom: -10%;
+      right: 10%;
+      background: radial-gradient(circle, #8c6ec8, transparent);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div class="custom-cursor" id="customCursor"></div>
+  <div class="custom-cursor-follower" id="customCursorFollower"></div>
+
+  <!-- Main Error Section -->
+  <section class="err-section">
+    <!-- Blobs -->
+    <div class="err-blob err-blob--one"></div>
+    <div class="err-blob err-blob--two"></div>
+    
+    <!-- Massive Watermark -->
+    <div class="err-watermark" id="errWatermark">404</div>
+
+    <div class="err-content">
+      <div class="err-logo">AURUM</div>
+      <h1 class="err-title" id="errTitle">Silhouette Not Found.</h1>
+      <p class="err-desc" id="errDesc">
+        The collection page or garment you are looking for has been archived, moved, or does not exist.
+      </p>
+      <a href="index.html" class="err-btn magnetic">
+        <span>Return to Store</span>
+        <span class="err-btn-arrow">→</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  
+  <script>
+    // Custom cursor for 404 page
+    const cursor = document.getElementById("customCursor");
+    const follower = document.getElementById("customCursorFollower");
+    const isTouch = 'ontouchstart' in window;
+
+    if (!isTouch) {
+      document.addEventListener("mousemove", (e) => {
+        gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.1 });
+        gsap.to(follower, { x: e.clientX, y: e.clientY, duration: 0.35, ease: "power2.out" });
+      });
+
+      document.querySelectorAll("a, button").forEach(el => {
+        el.addEventListener("mouseenter", () => {
+          follower.classList.add("is-hovered");
+          gsap.to(follower, { scale: 1.8, backgroundColor: "rgba(198, 166, 107, 0.12)", borderColor: "rgba(198, 166, 107, 0.4)", duration: 0.3 });
+        });
+        el.addEventListener("mouseleave", () => {
+          follower.classList.remove("is-hovered");
+          gsap.to(follower, { scale: 1, backgroundColor: "", borderColor: "", duration: 0.3 });
+        });
+      });
+    } else {
+      if (cursor) cursor.style.display = "none";
+      if (follower) follower.style.display = "none";
+    }
+
+    // GSAP Entry Reveal
+    gsap.from(".err-logo", { opacity: 0, y: -20, duration: 0.8, ease: "power2.out" });
+    gsap.from("#errTitle", { opacity: 0, y: 30, duration: 0.8, delay: 0.2, ease: "power3.out" });
+    gsap.from("#errDesc", { opacity: 0, y: 20, duration: 0.8, delay: 0.35, ease: "power2.out" });
+    gsap.from(".err-btn", { opacity: 0, scale: 0.95, duration: 0.8, delay: 0.5, ease: "back.out(1.4)" });
+    gsap.from("#errWatermark", { opacity: 0, scale: 1.1, duration: 1.6, delay: 0.2, ease: "power3.out" });
+    
+    // Parallax Watermark on mouse move
+    const watermark = document.getElementById("errWatermark");
+    document.addEventListener("mousemove", (e) => {
+      const px = (e.clientX - window.innerWidth/2) / window.innerWidth;
+      const py = (e.clientY - window.innerHeight/2) / window.innerHeight;
+      gsap.to(watermark, {
+        x: -px * 50,
+        y: -py * 50,
+        xPercent: -50,
+        yPercent: -50,
+        duration: 0.6,
+        ease: "power2.out"
+      });
+    });
+  </script>
+</body>
+</html>
